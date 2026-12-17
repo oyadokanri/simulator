@@ -1,1 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OYADO KANRI | 収益シミュレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#7ab52a;--green2:#9dd13f;--green-dk:#5a8c1e;
+  --bg:#f5f6f3;--surface:#fff;--surface2:#f0f4ea;
+  --border:#dce8cc;--text:#1e1e1e;--text2:#555;--text3:#aaa;
+  --red:#d63031;--radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;}
 
+/* ── HERO ── */
+.hero{
+  position:relative;overflow:hidden;background:#0e1a0a;
+  padding:36px 48px 32px;display:flex;align-items:center;gap:24px;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 120% at 80% 50%,rgba(122,181,42,.22) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 80% at 10% 80%,rgba(90,140,30,.18) 0%,transparent 60%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(122,181,42,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,181,42,.07) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.hero-badge{
+  position:relative;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  border-radius:16px;width:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex-shrink:0;
+  box-shadow:0 8px 24px rgba(122,181,42,.4);
+}
+.hero-text{position:relative;}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--green2);text-transform:uppercase;margin-bottom:6px;}
+.hero-title{font-family:'Outfit',sans-serif;font-size:30px;font-weight:900;color:#fff;line-height:1.1;letter-spacing:-.01em;}
+.hero-title span{color:var(--green2);}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.45);margin-top:7px;letter-spacing:.03em;}
+.hero-actions{position:relative;margin-left:auto;display:flex;gap:10px;flex-shrink:0;}
+.btn-email{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  color:#fff;border-radius:10px;padding:10px 20px;
+  font-size:13px;font-family:'Noto Sans JP',sans-serif;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn-email:hover{background:rgba(255,255,255,.16);}
+.btn-print{
+  display:flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  border:none;color:#fff;border-radius:10px;padding:10px 20px;
+  font-size:13px;font-family:'Noto Sans JP',sans-serif;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(122,181,42,.4);
+}
+.btn-print:hover{opacity:.9;transform:translateY(-1px);}
+
+/* ── LAYOUT ── */
+.container{max-width:1320px;margin:0 auto;padding:28px 40px;display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.col-left,.col-right{display:flex;flex-direction:column;gap:18px;}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;transition:box-shadow .2s;}
+.card:hover{box-shadow:0 4px 20px rgba(0,0,0,.06);}
+.card-title{font-size:10px;font-family:'DM Mono',monospace;color:var(--green-dk);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title::before{content:'';width:3px;height:13px;background:linear-gradient(to bottom,var(--green),var(--green2));border-radius:2px;display:inline-block;}
+
+/* ── FORM ── */
+.field{margin-bottom:12px;}
+.field label{display:block;color:var(--text2);font-size:12px;margin-bottom:5px;font-weight:500;}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:9px 12px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(122,181,42,.12);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.slider-wrap{position:relative;padding-top:4px;}
+.slider-val{position:absolute;right:0;top:-18px;font-family:'DM Mono',monospace;font-size:12px;color:var(--green-dk);font-weight:500;}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--border);border-radius:3px;padding:0;cursor:pointer;border:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--green);border-radius:50%;cursor:pointer;box-shadow:0 0 6px rgba(122,181,42,.4);}
+.season-table{width:100%;border-collapse:collapse;}
+.season-table th{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:3px 6px;text-align:left;}
+.season-table td{padding:5px 3px;}
+.season-table td input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:7px 9px;outline:none;transition:border-color .2s;}
+.season-table td input:focus{border-color:var(--green);}
+.season-label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);white-space:nowrap;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* tax toggle */
+.tax-row{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.tax-row label{font-size:13px;color:var(--text);font-weight:500;flex:1;cursor:pointer;}
+.tax-note{font-size:11px;color:var(--text3);white-space:nowrap;}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#ccc;border-radius:24px;cursor:pointer;transition:background .2s;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle input:checked+.toggle-slider{background:var(--green);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px);}
+/* small toggle */
+.toggle[style*="34px"]{width:34px;height:20px;}
+.toggle[style*="34px"] .toggle-slider::before{width:14px;height:14px;left:3px;top:3px;}
+.toggle[style*="34px"] input:checked+.toggle-slider::before{transform:translateX(14px);}
+
+.btn-calc{width:100%;background:linear-gradient(135deg,var(--green-dk),var(--green));border:none;border-radius:10px;color:#fff;font-family:'Noto Sans JP',sans-serif;font-size:15px;font-weight:700;padding:14px;cursor:pointer;letter-spacing:.04em;transition:opacity .2s,transform .1s;box-shadow:0 4px 14px rgba(90,140,30,.3);}
+.btn-calc:hover{opacity:.9;transform:translateY(-1px);}
+
+/* ── RESULTS ── */
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.result-card{background:var(--surface2);border-radius:10px;padding:14px 16px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;}
+.c-blue::before{background:linear-gradient(90deg,var(--green-dk),var(--green));}
+.c-green::before{background:linear-gradient(90deg,#27ae60,#2ecc71);}
+.c-orange::before{background:linear-gradient(90deg,#e67e22,#f39c12);}
+.c-red::before{background:linear-gradient(90deg,#c0392b,#e74c3c);}
+.result-label{font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+.result-value{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;}
+.rv-blue{color:var(--green-dk);}.rv-green{color:#27ae60;}.rv-orange{color:#e67e22;}.rv-red{color:var(--red);}
+.result-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace;}
+.tax-badge{display:inline-block;font-size:9px;font-family:'DM Mono',monospace;background:rgba(122,181,42,.15);color:var(--green-dk);padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle;}
+
+.breakdown{width:100%;border-collapse:collapse;}
+.breakdown tr{border-bottom:1px solid var(--border);}
+.breakdown tr:last-child{border-bottom:none;}
+.breakdown td{padding:8px 4px;font-size:12px;}
+.breakdown td:first-child{color:var(--text2);}
+.breakdown td:last-child{text-align:right;font-family:'DM Mono',monospace;font-size:13px;}
+.breakdown tr.b-total td{font-weight:700;font-size:13px;color:var(--text);}
+.breakdown tr.b-total td:last-child{color:#27ae60;font-size:15px;}
+.breakdown tr.b-cost td:last-child{color:var(--red);}
+.breakdown tr.b-tax{background:rgba(122,181,42,.05);}
+.breakdown tr.b-tax td:last-child{color:var(--green-dk);font-weight:600;}
+
+/* chart */
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:100px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.34,1.56,.64,1);min-height:3px;cursor:default;}
+.bar:hover{filter:brightness(1.1);}
+.bar-label{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;}
+.bar-val{font-size:8px;color:var(--text2);font-family:'DM Mono',monospace;white-space:nowrap;}
+
+/* roi */
+.roi-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.roi-label{font-size:11px;color:var(--text2);width:80px;}
+.roi-bar-bg{flex:1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;border:1px solid var(--border);}
+.roi-bar-fill{height:100%;border-radius:4px;transition:width .6s ease;}
+.roi-pct{font-family:'DM Mono',monospace;font-size:12px;width:42px;text-align:right;}
+
+.empty-state{text-align:center;padding:44px 24px;color:var(--text3);}
+.empty-state .icon{font-size:36px;margin-bottom:10px;opacity:.4;}
+.empty-state p{font-size:12px;line-height:1.9;}
+
+/* ── EMAIL MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:18px;padding:32px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25);animation:mIn .25s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:6px;}
+.modal-desc{font-size:12px;color:var(--text2);margin-bottom:20px;line-height:1.7;}
+.mf{margin-bottom:14px;}
+.mf label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;}
+.mf input,.mf textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:13px;padding:10px 12px;outline:none;transition:border-color .2s;}
+.mf textarea{height:80px;resize:vertical;}
+.mf input:focus,.mf textarea:focus{border-color:var(--green);}
+.modal-btns{display:flex;gap:10px;margin-top:4px;}
+.btn-cancel{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px;font-size:14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;color:var(--text2);}
+.btn-send{flex:2;background:linear-gradient(135deg,var(--green-dk),var(--green));border:none;border-radius:9px;color:#fff;font-size:14px;font-weight:700;padding:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;box-shadow:0 4px 12px rgba(90,140,30,.3);}
+.btn-send:hover{opacity:.9;}
+
+/* ── PDF REPORT STYLES (screen hidden) ── */
+#pdfReport{
+  display:none;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  margin-top:0;
+}
+.pdf-section{ margin-bottom:10px; }
+.pdf-sec-title{ font-size:10px;font-weight:700;color:#5a8c1e;border-bottom:1px solid #dce8cc;padding-bottom:3px;margin-bottom:6px;letter-spacing:.04em; }
+.pdf-info-table{ width:100%;border-collapse:collapse;font-size:9px; }
+.pdf-info-table td{ padding:3px 6px;border:1px solid #e8e8e8; }
+.pdf-info-label{ background:#f5f5f0;color:#777;font-weight:600;width:80px; }
+.pdf-info-val{ color:#1e1e1e;font-weight:500; }
+.pdf-season-table{ width:100%;border-collapse:collapse;font-size:9px; }
+.pdf-season-table th{ background:#5a8c1e;color:#fff;padding:4px 6px;text-align:right;font-weight:600; }
+.pdf-season-table th:first-child{ text-align:left; }
+.pdf-season-table td{ padding:4px 6px;border-bottom:1px solid #eee;text-align:right; }
+.pdf-season-table td:first-child{ text-align:left;font-weight:600; }
+.pdf-season-table tr:last-child td{ font-weight:700;background:#f8f8f0;border-top:2px solid #dce8cc; }
+.pdf-kpi-box{ background:#f8f9f5;border:1px solid #ddd;border-radius:6px;padding:8px 10px;border-top:3px solid #ddd; }
+.pdf-kpi-green{ border-top-color:#5a8c1e!important; }
+.pdf-kpi-blue{ border-top-color:#27ae60!important; }
+.pdf-kpi-orange{ border-top-color:#e67e22!important; }
+.pdf-kpi-red{ border-top-color:#c0392b!important; }
+.pdf-kpi-label{ font-size:8px;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px; }
+.pdf-kpi-val{ font-size:16px;font-weight:700;color:#1e1e1e;font-family:'DM Mono',monospace; }
+.pdf-kpi-sub{ font-size:8px;color:#aaa;margin-top:2px; }
+.pdf-breakdown{ width:100%;border-collapse:collapse;font-size:9px;margin-top:4px; }
+.pdf-breakdown td{ padding:3px 6px;border-bottom:1px solid #f0f0f0; }
+.pdf-breakdown td:last-child{ text-align:right;font-family:'DM Mono',monospace; }
+.pdf-breakdown .pdf-total td{ font-weight:700;font-size:11px;border-top:2px solid #dce8cc;color:#27ae60; }
+.pdf-breakdown .pdf-cost td:last-child{ color:#c0392b; }
+
+/* ── PRINT / PDF ── */
+.print-only{display:none;}
+.pdf-header{display:none;}
+
+@media print{
+  /* A4設定 */
+  @page{
+    size: A4 portrait;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+
+  *{ -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+
+  body{
+    background:#fff!important;
+    font-size:9px!important;
+    color:#1e1e1e!important;
+    width:100%;
+  }
+
+  /* 非表示 */
+  .hero, .col-left, .modal-overlay,
+  .btn-calc, .no-print, .hero-actions,
+  .empty-state { display:none!important; }
+  .col-right { display:block!important; }
+  #pdfReport { display:block!important; }
+  #resultCard, #chartCard, #roiCard, .pdf-two-col { display:none!important; }
+
+  /* PDF専用レポート表示 */
+  #pdfReport{ display:block!important; }
+
+  /* コンテナをリセット */
+  .container{
+    display:block!important;
+    padding:0!important;
+    margin:0!important;
+    max-width:100%!important;
+    gap:0!important;
+  }
+
+  /* PDFヘッダー表示 */
+  .print-only{ display:block!important; }
+  .pdf-header{
+    display:flex!important;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 0 8px 0;
+    border-bottom:2px solid #7ab52a;
+    margin-bottom:10px;
+  }
+
+  /* カード共通 */
+  .card{
+    break-inside:avoid;
+    margin-bottom:8px!important;
+    padding:10px 12px!important;
+    box-shadow:none!important;
+    border:1px solid #ddd!important;
+    border-radius:8px!important;
+    page-break-inside:avoid;
+  }
+
+  .card-title{
+    font-size:8px!important;
+    margin-bottom:8px!important;
+  }
+
+  /* 結果グリッド: 2×2 */
+  .result-grid{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:6px!important;
+    margin-bottom:8px!important;
+  }
+
+  .result-card{
+    padding:8px 10px!important;
+    border-radius:6px!important;
+  }
+
+  .result-label{ font-size:8px!important; }
+  .result-value{ font-size:14px!important; }
+  .result-sub  { font-size:8px!important; }
+
+  /* 内訳テーブル */
+  .breakdown td{ padding:4px 3px!important; font-size:9px!important; }
+  .breakdown tr.b-total td:last-child{ font-size:11px!important; }
+
+  /* 月別グラフ */
+  .chart-bars{ height:70px!important; }
+  .bar-val   { font-size:7px!important; }
+  .bar-label { font-size:7px!important; }
+
+  /* ROIバー */
+  .roi-row   { margin-top:6px!important; }
+  .roi-label { font-size:9px!important; }
+  .roi-pct   { font-size:9px!important; }
+  .roi-bar-bg{ height:5px!important; }
+
+  /* OYADO KANRIからのご提案 */
+  #roiContent > div:last-child{
+    padding:8px 10px!important;
+    font-size:9px!important;
+    margin-top:8px!important;
+  }
+
+  /* 2カラムレイアウト（グラフ＋ROI横並び） */
+  .pdf-two-col{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:8px!important;
+  }
+}
+@media(max-width:900px){
+  .container{grid-template-columns:1fr;padding:16px;}
+  .hero{padding:20px;flex-wrap:wrap;gap:14px;}
+  .hero-actions{margin-left:0;width:100%;}
+  .btn-email,.btn-print{flex:1;justify-content:center;}
+}
+
+.month-settings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.month-settings>div{background:#f0f4ea;padding:6px;border-radius:6px;font-size:11px}.month-settings input,.month-settings select{width:100%;border:1px solid #dce8cc;padding:4px;background:white;border-radius:4px}.month-settings label{display:block;margin-top:4px}.hero-kpis,.scenario-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 16px}.hero-kpis>div,.scenario-grid>div{background:#f0f4ea;border:1px solid #dce8cc;border-radius:8px;padding:12px}.hero-kpis strong,.scenario-grid strong{display:block;font-size:22px;color:#416f23}.hero-kpis small,.scenario-grid small{display:block;font-size:11px;color:#555}.scenario-grid{grid-template-columns:repeat(3,1fr)}.scenario-grid strong{font-size:17px}.analysis-report{background:white;border:1px solid #dce8cc;border-radius:14px;padding:24px}.analysis-report h3,#reportMix h3{font-size:13px;color:#416f23;margin:12px 0 7px}.report-head{font-weight:900;color:#416f23;border-bottom:2px solid #7ab52a;padding-bottom:8px;font-size:16px}.report-head span{float:right;font-size:11px;font-weight:500}.monthly-table{width:100%;border-collapse:collapse;font-size:11px}.monthly-table td,.monthly-table th{text-align:right;padding:5px;border-bottom:1px solid #e7eadf}.monthly-table th{background:#f0f4ea}.monthly-table td:first-child,.monthly-table th:first-child{text-align:left}.report-note{font-size:10px;line-height:1.65;color:#666;margin:8px 0}.mixbar{display:flex;height:16px;overflow:hidden;border-radius:5px}.mixlegend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:10px;margin:6px 0}.mixlegend i{display:inline-block;width:8px;height:8px;margin-right:4px}.proposal-print{white-space:pre-wrap;font-size:12px;line-height:1.6;background:#f0f4ea;padding:9px;border-radius:6px;overflow-wrap:anywhere}.analysis-report svg{width:100%;display:block}.pdf-kpi-val{font-size:14px}
+@media print{ @page{size:A4 portrait;margin:12mm} .pdf-header{display:none!important}.pdf-two-col,#resultCard,#chartCard,#roiCard{display:none!important} #pdfReport{border:none!important;padding:0!important;break-after:page;margin:0!important} .analysis-report{border:none;padding:0;break-before:auto;page-break-before:auto} .hero-kpis>div{padding:8px}.hero-kpis strong{font-size:24px}.pdf-section{margin-bottom:9px}.pdf-season-table,.pdf-info-table,.pdf-breakdown{font-size:10px}.scenario-grid>div{padding:7px}.analysis-report h3{margin:9px 0 5px}.monthly-table td,.monthly-table th{padding:3px 4px}.analysis-report svg{height:125px}.proposal-print{font-size:10px;overflow-wrap:anywhere}.report-note{font-size:9px}.report-head{margin-bottom:8px} #pdfReport .pdf-kpi-box{padding:5px 8px} #pdfReport .pdf-kpi-val{font-size:13px} }
+.official-footer{border-top:1px solid #dce8cc;margin-top:10px;padding-top:7px;text-align:center;font-size:11px;color:#416f23;line-height:1.5}.official-footer a{display:inline;color:#416f23;font-weight:600;text-decoration:underline}@media print{.official-footer{margin-top:6px;padding-top:4px;font-size:10px;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">🏠</div>
+  <div class="hero-text">
+    <div class="hero-eyebrow">OYADO KANRI</div>
+    <div class="hero-title">OYADO<span> KANRI</span></div>
+    <div class="hero-sub">OYADO KANRI</div>
+  </div>
+  <div class="hero-actions no-print">
+    <button class="btn-email" onclick="openModal()">📋 結果を共有</button>
+    <button class="btn-print" onclick="window.print()">🖨️ PDF出力</button>
+  </div>
+</header>
+
+<!-- PDF HEADER (print only) -->
+<div class="pdf-header print-only">
+  <div style="font-size:11px;color:#444;line-height:1.7;">
+    <strong style="font-size:13px;">OYADO KANRI</strong>　民泊収益シミュレーション結果<br>
+  </div>
+  <div style="font-size:11px;color:#888;text-align:right;" id="pdfDate"></div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="col-left">
+
+    <div class="card">
+      <div class="card-title">物件情報</div>
+<div class="field"><label>物件名</label><input id="propertyName" maxlength="80" placeholder="例：UMIBE Villa 淡路島"></div>
+<div class="field"><label>所在地（任意）</label><input id="propertyAddress" maxlength="120" placeholder="市町村・エリア"></div>
+<div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn-cancel" onclick="saveSettings()">設定を保存</button><button class="btn-cancel" onclick="loadSettings()">設定を呼び出す</button></div><div id="saveNote" role="status" style="font-size:12px;color:var(--green-dk)"></div>
+      <div class="field-row">
+        <div class="field">
+          <label>物件タイプ</label>
+          <select id="propType" onchange="toggleRoomCount()">
+            <option>マンション</option><option>一戸建て</option>
+            <option>古民家・古屋</option><option>ヴィラ・別荘</option><option>ゲストハウス</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>立地エリア</label>
+          <select id="area" onchange="applyAreaPreset()">
+            <option>淡路島</option><option>大阪</option><option>白浜</option><option>その他</option>
+          </select>
+        </div>
+      </div>
+      <!-- 部屋数（マンション・ゲストハウス時） -->
+      <div id="roomCountRow" style="display:none;align-items:center;gap:10px;padding:10px 14px;background:rgba(122,181,42,.08);border:1px solid rgba(122,181,42,.25);border-radius:10px;margin-bottom:12px;">
+        <span style="font-size:13px;">🏢</span>
+        <label style="font-size:13px;color:var(--text);font-weight:500;flex:1;margin:0;">部屋数</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="number" id="roomCount" value="1" min="1" max="100"
+            style="width:70px;background:#fff;border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Mono',monospace;font-size:15px;padding:7px 10px;outline:none;text-align:center;font-weight:700;"
+            oninput="calculate()">
+          <span style="font-size:13px;color:var(--text2);">部屋</span>
+        </div>
+        <span style="font-size:10px;color:var(--text3);">売上・清掃・経費すべてに反映</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>専有面積 (㎡)</label>
+          <input type="number" id="area_m2" value="45" min="10">
+        </div>
+        <div class="field">
+          <label>間取り</label>
+          <select id="madori">
+            <option>ワンルーム</option>
+            <option>1K / 1DK</option>
+            <option selected>1LDK</option>
+            <option>2LDK</option>
+            <option>3LDK</option>
+            <option>4LDK以上</option>
+            <option>一棟貸し</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>最大収容人数</label>
+          <input type="number" id="maxGuests" value="4" min="1" max="30">
+        </div>
+        <div class="field">
+          <label>推奨収容人数</label>
+          <input type="number" id="recGuests" value="2" min="1" max="30">
+        </div>
+      </div>
+      <div class="field">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+          <label style="margin-bottom:0">物件取得コスト（万円）</label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:var(--text2);">
+            <input type="checkbox" id="usePropCost" checked onchange="toggleField('propCost','usePropCost');calculate()" style="accent-color:var(--green);width:14px;height:14px;">
+            計算に含める
+          </label>
+        </div>
+        <input type="number" id="propCost" value="2000" min="0">
+      </div>
+      <div class="field">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+          <label style="margin-bottom:0">月額固定費（管理費・ローン等：円）</label>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:var(--text2);">
+            <input type="checkbox" id="useFixedCost" checked onchange="toggleField('fixedCost','useFixedCost');calculate()" style="accent-color:var(--green);width:14px;height:14px;">
+            計算に含める
+          </label>
+        </div>
+        <input type="number" id="fixedCost" value="75000" min="0">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">宿泊料金 &amp; シーズン設定</div>
+      <table class="season-table">
+        <thead><tr><th>シーズン</th><th>1泊料金(円)</th><th>稼働率(%)</th><th>予約泊数</th><th>清掃回数</th><th>ゲスト清掃費(円)</th><th>請求合計</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="season-label"><div class="dot" style="background:#e74c3c"></div>繁忙期(3ヶ月)</div></td>
+            <td><input type="number" id="highRate" value="28000"></td>
+            <td><input type="number" id="highOcc" value="60" min="0" max="100"></td>
+            <td><div id="highNights" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green-dk);text-align:center;padding:4px 0;font-weight:600;">−</div></td><td><div id="highCleans" style="font-family:'DM Mono',monospace;font-size:12px;color:#e67e22;text-align:center;padding:4px 0;font-weight:600;">−</div></td><td style="padding:3px 3px;"><input type="number" id="guestCleanHigh" value="4000" min="0" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:6px 7px;outline:none;text-align:right;" oninput="calculate()"></td><td><div id="guestTotalHigh" style="font-family:'DM Mono',monospace;font-size:11px;color:#8e44ad;text-align:center;padding:4px 2px;font-weight:600;white-space:nowrap;">−</div></td>
+          </tr>
+          <tr>
+            <td><div class="season-label"><div class="dot" style="background:#e67e22"></div>通常期(6ヶ月)</div></td>
+            <td><input type="number" id="midRate" value="18000"></td>
+            <td><input type="number" id="midOcc" value="25" min="0" max="100"></td>
+            <td><div id="midNights" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green-dk);text-align:center;padding:4px 0;font-weight:600;">−</div></td><td><div id="midCleans" style="font-family:'DM Mono',monospace;font-size:12px;color:#e67e22;text-align:center;padding:4px 0;font-weight:600;">−</div></td><td style="padding:3px 3px;"><input type="number" id="guestCleanMid" value="4000" min="0" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:6px 7px;outline:none;text-align:right;" oninput="calculate()"></td><td><div id="guestTotalMid" style="font-family:'DM Mono',monospace;font-size:11px;color:#8e44ad;text-align:center;padding:4px 2px;font-weight:600;white-space:nowrap;">−</div></td>
+          </tr>
+          <tr>
+            <td><div class="season-label"><div class="dot" style="background:#3498db"></div>閑散期(3ヶ月)</div></td>
+            <td><input type="number" id="lowRate" value="11000"></td>
+            <td><input type="number" id="lowOcc" value="10" min="0" max="100"></td>
+            <td><div id="lowNights" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green-dk);text-align:center;padding:4px 0;font-weight:600;">−</div></td><td><div id="lowCleans" style="font-family:'DM Mono',monospace;font-size:12px;color:#e67e22;text-align:center;padding:4px 0;font-weight:600;">−</div></td><td style="padding:3px 3px;"><input type="number" id="guestCleanLow" value="4000" min="0" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;padding:6px 7px;outline:none;text-align:right;" oninput="calculate()"></td><td><div id="guestTotalLow" style="font-family:'DM Mono',monospace;font-size:11px;color:#8e44ad;text-align:center;padding:4px 2px;font-weight:600;white-space:nowrap;">−</div></td>
+          </tr>
+        </tbody>
+      </table>
+      <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--green-dk);font-weight:700">詳細設定：シーズン・曜日・オーナー利用</summary>
+<p style="font-size:12px;margin:8px 0">月ごとのシーズンと販売不可日数を設定。曜日倍率は基本料金に適用し、曜日構成で平均化します（曜日別稼働率は同一と仮定）。</p><div id="monthSettings" class="month-settings"></div>
+<div class="field-row" style="margin-top:12px"><div class="field"><label>平日・日曜倍率 (%)</label><input type="number" id="weekdayFactor" value="100" min="0"></div><div class="field"><label>金曜倍率 (%)</label><input type="number" id="fridayFactor" value="100" min="0"></div><div class="field"><label>土曜倍率 (%)</label><input type="number" id="saturdayFactor" value="100" min="0"></div><div class="field"><label>特別日倍率 (%)</label><input type="number" id="holidayFactor" value="100" min="0"></div></div><p style="font-size:11px;color:#666">特別日は月内の曜日構成を比例置換する概算。2027年の曜日構成を使用。</p></details>
+<!-- 追加人数料金 -->
+      <div style="margin-top:14px;padding:14px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+        <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--green-dk);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;">追加人数料金</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;">
+          <div>
+            <label style="display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;">基本人数（無料）</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" id="baseGuests" value="2" min="1" max="20"
+                style="width:60px;background:#fff;border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:8px 10px;outline:none;"
+                oninput="calculate()">
+              <span style="font-size:12px;color:var(--text2);">名</span>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;">平均予測人数</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" id="avgGuests" value="3" min="1" max="20"
+                style="width:60px;background:#fff;border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:8px 10px;outline:none;"
+                oninput="calculate()">
+              <span style="font-size:12px;color:var(--text2);">名</span>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;">追加1名・1泊（円）</label>
+            <input type="number" id="extraGuestFee" value="3000" min="0"
+              style="width:100%;background:#fff;border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;padding:8px 10px;outline:none;"
+              oninput="calculate()">
+          </div>
+        </div>
+        <div style="margin-top:10px;padding:8px 12px;background:#fff;border-radius:8px;border:1px solid var(--border);font-size:11px;color:var(--text2);line-height:1.7;">
+          例：<span id="extraGuestExample" style="font-family:'DM Mono',monospace;color:var(--green-dk);font-weight:600;">−</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">コスト設定</div>
+
+      <div class="field">
+        <label>OTA手数料率 (%)</label>
+        <div class="slider-wrap">
+          <span class="slider-val" id="otaVal">15%</span>
+          <input type="range" id="otaFee" min="0" max="30" step="0.5" value="15"
+            oninput="document.getElementById('otaVal').textContent=this.value+'%';calculate()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>運営代行費率 (%)</label>
+        <div class="slider-wrap">
+          <span class="slider-val" id="mgmtVal">20%</span>
+          <input type="range" id="mgmtRate" min="0" max="50" step="1" value="20"
+            oninput="document.getElementById('mgmtVal').textContent=this.value+'%';calculate()">
+        </div>
+      </div>
+
+      <div class="field"><label>清掃費（1予約あたり・1部屋：円）</label><input type="number" id="cleanFee" value="4000" min="0"></div>
+      <div class="field-row">
+        <div class="field"><label>消耗品費/月・1部屋（円）</label><input type="number" id="supplyCost" value="8000" min="0"></div>
+        <div class="field"><label>光熱費・Wi-Fi/月・1部屋（円）</label><input type="number" id="utilityCost" value="15000" min="0"></div>
+      </div>
+      <div class="field"><label>保険・その他費用/月・1部屋（円）</label><input type="number" id="insuranceCost" value="5000" min="0"></div>
+
+      <div class="field-row"><div class="field"><label>修繕積立／月・全体（円）</label><input type="number" id="repairReserve" value="0" min="0"></div><div class="field"><label>固定資産税／年・全体（円）</label><input type="number" id="propertyTax" value="0" min="0"></div></div>
+<!-- 消費税設定 -->
+      <div style="margin-top:4px;margin-bottom:4px;">
+        <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--green-dk);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">消費税率設定</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;">
+            <span style="font-size:12px;color:var(--text2);">💴 代行手数料の消費税</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="position:relative;width:34px;height:20px;flex-shrink:0;">
+                <input type="checkbox" id="taxMgmt" onchange="document.getElementById('taxMgmtRate').disabled=!this.checked;updateToggleVisual('taxMgmt');calculate()" style="opacity:0;width:0;height:0;position:absolute;">
+                <label for="taxMgmt" style="position:absolute;inset:0;background:#ccc;border-radius:20px;cursor:pointer;transition:background .2s;" id="taxMgmtSlider"></label>
+                <label for="taxMgmt" id="taxMgmtThumb" style="position:absolute;width:14px;height:14px;top:3px;left:3px;background:#fff;border-radius:50%;cursor:pointer;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);"></label>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="taxMgmtRate" value="10" min="0" max="25" step="1" disabled
+                  style="width:52px;background:#fff;border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:4px 6px;outline:none;opacity:.4;text-align:center;"
+                  oninput="calculate()">
+                <span style="font-size:11px;color:var(--text3);">%</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;">
+            <span style="font-size:12px;color:var(--text2);">🧹 清掃費の消費税</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="position:relative;width:34px;height:20px;flex-shrink:0;">
+                <input type="checkbox" id="taxClean" onchange="document.getElementById('taxCleanRate').disabled=!this.checked;updateToggleVisual('taxClean');calculate()" style="opacity:0;width:0;height:0;position:absolute;">
+                <label for="taxClean" style="position:absolute;inset:0;background:#ccc;border-radius:20px;cursor:pointer;transition:background .2s;" id="taxCleanSlider"></label>
+                <label for="taxClean" id="taxCleanThumb" style="position:absolute;width:14px;height:14px;top:3px;left:3px;background:#fff;border-radius:50%;cursor:pointer;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);"></label>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="taxCleanRate" value="10" min="0" max="25" step="1" disabled
+                  style="width:52px;background:#fff;border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:4px 6px;outline:none;opacity:.4;text-align:center;"
+                  oninput="calculate()">
+                <span style="font-size:11px;color:var(--text3);">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:4px;">
+        <label>平均宿泊日数（1予約あたり）</label>
+        <div class="slider-wrap">
+          <span class="slider-val" id="stayVal">2.0泊</span>
+          <input type="range" id="avgStay" min="1" max="7" step="0.5" value="2"
+            oninput="document.getElementById('stayVal').textContent=this.value+'泊';calculate()">
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;">
+          <span>1泊</span><span>2泊</span><span>3泊</span><span>4泊</span><span>5泊</span><span>6泊</span><span>7泊</span>
+        </div>
+      </div>
+
+      <button class="btn-calc" onclick="calculate()">📊　収益をシミュレーション</button>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-right">
+
+    <!-- PDF/画面レポート -->
+    <div id="pdfReport" style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:none;">
+
+      <!-- ヘッダー -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:2px solid #7ab52a;margin-bottom:12px;">
+        <div><strong style="font-size:15px;">OYADO KANRI</strong><span style="font-size:10px;color:#888;margin-left:8px;">民泊収益シミュレーション</span></div>
+        <div style="font-size:10px;color:#888;" id="pdfDate2"></div>
+      </div>
+
+      <h1 id="reportName" style="font-size:23px;color:#254322;margin:12px 0 4px"></h1><div id="reportAddress" style="color:#666;margin-bottom:12px"></div>
+<div id="heroKPIs" class="hero-kpis"></div>
+<!-- ① 物件情報 -->
+      <div class="pdf-section">
+        <div class="pdf-sec-title">■ 物件・設定情報</div>
+        <table class="pdf-info-table">
+          <tr>
+            <td class="pdf-info-label">エリア</td><td class="pdf-info-val" id="pdf_area">−</td>
+            <td class="pdf-info-label">物件タイプ</td><td class="pdf-info-val" id="pdf_propType">−</td>
+            <td class="pdf-info-label">間取り</td><td class="pdf-info-val" id="pdf_madori">−</td>
+          </tr>
+          <tr>
+            <td class="pdf-info-label">最大収容</td><td class="pdf-info-val" id="pdf_maxG">−</td>
+            <td class="pdf-info-label">平均予測人数</td><td class="pdf-info-val" id="pdf_avgG">−</td>
+            <td class="pdf-info-label">平均宿泊日数</td><td class="pdf-info-val" id="pdf_avgStay">−</td>
+          </tr>
+          <tr>
+            <td class="pdf-info-label">部屋数</td><td class="pdf-info-val" id="pdf_roomCount">−</td>
+            <td class="pdf-info-label">OTA手数料</td><td class="pdf-info-val" id="pdf_ota">−</td>
+            <td class="pdf-info-label">運営代行費</td><td class="pdf-info-val" id="pdf_mgmt">−</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- ② シーズン別 -->
+      <div class="pdf-section">
+        <div class="pdf-sec-title">■ シーズン別 料金・収支</div>
+        <table class="pdf-season-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">シーズン</th>
+              <th>基本宿泊料金</th><th>稼働率</th><th>予測販売泊数</th>
+              <th>清掃回数</th><th>ゲスト清掃費</th>
+              <th>基本条件の請求額</th><th>シーズン売上</th>
+            </tr>
+          </thead>
+          <tbody id="pdf_season_tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- ③ 年間収支 -->
+      <div class="pdf-section">
+        <div class="pdf-sec-title">■ 年間収支サマリー</div>
+        <div class="old-kpis" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div class="pdf-kpi-box pdf-kpi-green">
+            <div class="pdf-kpi-label">年間総売上</div>
+            <div class="pdf-kpi-val" id="pdf_grossRev">−</div>
+          </div>
+          <div class="pdf-kpi-box pdf-kpi-blue">
+            <div class="pdf-kpi-label">年間オーナー運営収益</div>
+            <div class="pdf-kpi-val" id="pdf_profit">−</div>
+            <div class="pdf-kpi-sub" id="pdf_profitMonth">−</div>
+          </div>
+          <div class="pdf-kpi-box pdf-kpi-orange">
+            <div class="pdf-kpi-label">平均稼働率</div>
+            <div class="pdf-kpi-val" id="pdf_occ">−</div>
+            <div class="pdf-kpi-sub" id="pdf_nights">−</div>
+          </div>
+          <div class="pdf-kpi-box pdf-kpi-red">
+            <div class="pdf-kpi-label">年間総コスト</div>
+            <div class="pdf-kpi-val" id="pdf_cost">−</div>
+          </div>
+        </div>
+        <table class="pdf-breakdown">
+          <tbody id="pdf_breakdown_tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- ④ ROI -->
+      <div class="pdf-section" id="pdf_roi_section">
+        <div class="pdf-sec-title">■ 投資回収・ROI</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="pdf-kpi-box" style="border-top:3px solid #27ae60;">
+            <div class="pdf-kpi-label">投資回収期間</div>
+            <div class="pdf-kpi-val" id="pdf_payback" style="color:#27ae60;">−</div>
+          </div>
+          <div class="pdf-kpi-box" style="border-top:3px solid #2980b9;">
+            <div class="pdf-kpi-label">年間ROI</div>
+            <div class="pdf-kpi-val" id="pdf_roi" style="color:#2980b9;">−</div>
+          </div>
+          <div class="pdf-kpi-box" style="border-top:3px solid #8e44ad;">
+            <div class="pdf-kpi-label">運営収益率</div>
+            <div class="pdf-kpi-val" id="pdf_margin" style="color:#8e44ad;">−</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="reportMix"></div><p id="reportAssumptions" class="report-note"></p>
+<!-- フッター -->
+      <div style="margin-top:10px;padding-top:8px;border-top:1px solid #ddd;display:flex;justify-content:space-between;font-size:9px;color:#aaa;">
+        <span>OYADO KANRI　TEL: 050-3145-0907</span>
+        <span>※本資料はシミュレーションです。実際の収益を保証するものではありません。</span>
+      </div>
+    </div>
+
+    <section id="analysisReport" class="analysis-report"></section><div class="card" id="resultCard">
+      <div class="card-title">収益サマリー（年間）</div>
+      <div id="resultContent">
+        <div class="empty-state"><div class="icon">📈</div><p>左のフォームを入力して<br>「収益をシミュレーション」を押してください</p></div>
+      </div>
+    </div>
+
+    <div class="pdf-two-col">
+      <div class="card">
+        <div class="card-title">月別収益グラフ</div>
+        <div id="chartContent">
+          <div class="empty-state"><div class="icon">📊</div><p>シミュレーション後に表示されます</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">投資回収・収益分析</div>
+        <div id="roiContent">
+          <div class="empty-state"><div class="icon">💹</div><p>シミュレーション後に表示されます</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="modal-overlay" id="emailModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2>📋 シミュレーション結果を共有</h2>
+    <p class="modal-desc">結果テキストをコピーして、Gmail・LINE・メール等に貼り付けて送れます。</p>
+    <div class="mf"><label>宛先名（任意・コピーテキストに含まれます）</label><input type="text" id="emailTo" placeholder="山田オーナー様"></div>
+    <div class="mf"><label>お名前（任意）</label><input type="text" id="emailName" placeholder="山田 太郎 様"></div>
+    <div class="mf"><label>メッセージ（任意）</label><textarea id="emailMsg" placeholder="ご確認よろしくお願いいたします。"></textarea></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-send" onclick="sendEmail()" id="sendBtn">📋 内容をコピーする</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+let SEASON_MAP=[2,2,0,1,0,2,1,0,1,1,1,1];
+const DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+
+const _dateStr = new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+document.getElementById('pdfDate').textContent=
+  '作成日：'+new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+
+function fmt(n){
+  if(n<0) return '−'+fmt(-n);
+  if(n>=10000000) return (n/10000).toFixed(1)+'万';
+  if(n>=10000) return (n/10000).toFixed(1)+'万';
+  return Math.round(n).toLocaleString();
+}
+function fmtY(n){return Math.round(n).toLocaleString()+'円';}
+function fmtG(n){ return n>=10000?(n/10000).toFixed(1)+'万円':n.toLocaleString()+'円'; }
+
+function updateTaxNote(){}
+function updateToggleVisual(id){
+  const cb = document.getElementById(id);
+  const slider = document.getElementById(id+'Slider');
+  const thumb  = document.getElementById(id+'Thumb');
+  const rateInput = document.getElementById(id+'Rate');
+  if(!cb||!slider||!thumb) return;
+  if(cb.checked){
+    slider.style.background = 'var(--green)';
+    thumb.style.transform   = 'translateX(14px)';
+    if(rateInput){ rateInput.style.opacity='1'; rateInput.disabled=false; }
+  } else {
+    slider.style.background = '#ccc';
+    thumb.style.transform   = 'translateX(0)';
+    if(rateInput){ rateInput.style.opacity='.4'; rateInput.disabled=true; }
+  }
+}
+
+function calculate(){
+  const highRate=+document.getElementById('highRate').value;
+  const midRate=+document.getElementById('midRate').value;
+  const lowRate=+document.getElementById('lowRate').value;
+  SEASON_MAP=MONTHS.map((_,m)=>+document.getElementById('season'+m).value);
+  const highOcc=clamp(+document.getElementById('highOcc').value/100,0,1);
+  const midOcc=clamp(+document.getElementById('midOcc').value/100,0,1);
+  const lowOcc=clamp(+document.getElementById('lowOcc').value/100,0,1);
+  const otaFee=+document.getElementById('otaFee').value/100;
+  const mgmtRate=+document.getElementById('mgmtRate').value/100;
+  const roomCount = Math.max(1,Math.round(+document.getElementById('roomCount').value||1));
+  const cleanFee=+document.getElementById('cleanFee').value;
+  const avgStay=Math.max(1,+document.getElementById('avgStay').value||1);
+  const baseGuests   = +document.getElementById('baseGuests').value||2;
+  const avgGuests    = +document.getElementById('avgGuests').value||2;
+  const extraGuestFee= +document.getElementById('extraGuestFee').value||0;
+  const maxG         = +document.getElementById('maxGuests').value||4;
+  // 収益計算は平均予測人数ベース
+  const extraGuestsAvg = Math.max(0, avgGuests - baseGuests);
+  const extraPerNight  = extraGuestsAvg * extraGuestFee;
+  // 表示用（最大収容との比較）
+  const extraGuestsMax = Math.max(0, maxG - baseGuests);
+
+  // Update example text
+  const exEl = document.getElementById('extraGuestExample');
+  if(exEl){
+    if(extraGuestsAvg > 0){
+      exEl.textContent = `平均${avgGuests}名利用 → 基本${baseGuests}名超え${extraGuestsAvg}名×${extraGuestFee.toLocaleString()}円 = +${extraPerNight.toLocaleString()}円/泊で計算`;
+    } else if(avgGuests <= baseGuests){
+      exEl.textContent = `平均${avgGuests}名 ≤ 基本${baseGuests}名のため追加料金なし`;
+    }
+  }
+
+  const gCleanHighVal = +document.getElementById('guestCleanHigh').value||0;
+  const gCleanMidVal  = +document.getElementById('guestCleanMid').value||0;
+  const gCleanLowVal  = +document.getElementById('guestCleanLow').value||0;
+  const gCleanVals    = [gCleanHighVal, gCleanMidVal, gCleanLowVal];
+  const supplyCostUnit =+document.getElementById('supplyCost').value;
+  const utilityCostUnit=+document.getElementById('utilityCost').value;
+  const insuranceUnit  =+document.getElementById('insuranceCost').value;
+  const supplyCost  = supplyCostUnit  * roomCount;
+  const utilityCost = utilityCostUnit * roomCount;
+  const insurance   = insuranceUnit   * roomCount;
+  const usePropCost  = document.getElementById('usePropCost').checked;
+  const useFixedCost = document.getElementById('useFixedCost').checked;
+  const propCost  = usePropCost  ? +document.getElementById('propCost').value*10000  : 0;
+  const fixedCost = useFixedCost ? +document.getElementById('fixedCost').value : 0;
+  const taxOnMgmt   = document.getElementById('taxMgmt') ? document.getElementById('taxMgmt').checked : false;
+  const taxOnClean  = document.getElementById('taxClean') ? document.getElementById('taxClean').checked : false;
+  const taxMgmtRate = taxOnMgmt  ? (1 + (+document.getElementById('taxMgmtRate').value||0)/100) : 1.0;
+  const taxCleanRate= taxOnClean ? (1 + (+document.getElementById('taxCleanRate').value||0)/100) : 1.0;
+  const withTax = false; // legacy - no longer used for revenue
+  const taxMult = 1.0;  // revenue no longer inflated by tax
+
+  const rates=[highRate,midRate,lowRate];
+  const occs=[highOcc,midOcc,lowOcc];
+
+  const repair = Math.max(0,+document.getElementById('repairReserve').value||0);
+  const propertyTax = Math.max(0,+document.getElementById('propertyTax').value||0);
+  const baseFixed=fixedCost+supplyCost+utilityCost+insurance+repair+propertyTax/12;
+  const available=DAYS.map((d,m)=>d-clamp(Math.round(+document.getElementById('blocked'+m).value||0),0,d));
+  const factors=DAYS.map((d,m)=>{
+    let sum=0; for(let day=1;day<=d;day++){const w=new Date(2027,m,day).getDay();sum+=Math.max(0,+document.getElementById(w===6?'saturdayFactor':w===5?'fridayFactor':'weekdayFactor').value||0)/100;}
+    const special=clamp(+document.getElementById('special'+m).value||0,0,d)/d;
+    return sum/d*(1-special)+special*Math.max(0,+document.getElementById('holidayFactor').value||0)/100;
+  });
+  function model(occ){
+    return DAYS.map((d,m)=>{const s=SEASON_MAP[m];const nights=Math.round(available[m]*occ[s]);const reservations=nights?Math.max(1,Math.round(nights/avgStay)):0;
+      const bookings=nights*roomCount, totalReservations=reservations*roomCount;
+      const netRev=bookings*(rates[s]*factors[m]+extraPerNight)+totalReservations*gCleanVals[s];
+      const varCost=totalReservations*cleanFee*taxCleanRate, mgmt=netRev*mgmtRate*taxMgmtRate, ota=netRev*otaFee;
+      const fixed=baseFixed+mgmt;return {month:MONTHS[m],netRev,varCost,mgmt,ota,fixed,profit:netRev-varCost-fixed-ota,occ:nights/d,season:s,nights,reservations,bookings,totalReservations};});
+  }
+  const monthly=model(occs), sum=(arr,key)=>arr.reduce((a,d)=>a+d[key],0);
+  const totalRev=sum(monthly,'netRev'),totalVar=sum(monthly,'varCost'),totalMgmt=sum(monthly,'mgmt');
+  const sNights=[0,0,0],sCleans=[0,0,0]; monthly.forEach(d=>{sNights[d.season]+=d.nights;sCleans[d.season]+=d.reservations;});
+  // 全部屋合計
+  document.getElementById('highNights').textContent = (sNights[0]*roomCount)+'泊';
+  document.getElementById('highCleans').textContent = (sCleans[0]*roomCount)+'回';
+  document.getElementById('midNights').textContent  = (sNights[1]*roomCount)+'泊';
+  document.getElementById('midCleans').textContent  = (sCleans[1]*roomCount)+'回';
+  document.getElementById('lowNights').textContent  = (sNights[2]*roomCount)+'泊';
+  document.getElementById('lowCleans').textContent  = (sCleans[2]*roomCount)+'回';
+
+  // ゲスト請求清掃費（シーズン別）- 再利用
+  const gCleanHigh = gCleanHighVal;
+  const gCleanMid  = gCleanMidVal;
+  const gCleanLow  = gCleanLowVal;
+  // ゲスト請求額合計 = 1泊料金 × 平均宿泊日数 + ゲスト清掃費
+  // 請求合計 = (1泊料金 + 追加人数料金/泊) × 宿泊日数 + 清掃費(1回)
+  document.getElementById('guestTotalHigh').textContent = fmtG((highRate + extraPerNight)*avgStay + gCleanHigh);
+  document.getElementById('guestTotalMid').textContent  = fmtG((midRate  + extraPerNight)*avgStay + gCleanMid);
+  document.getElementById('guestTotalLow').textContent  = fmtG((lowRate  + extraPerNight)*avgStay + gCleanLow);
+
+  const totalFixed=baseFixed*12+totalMgmt;
+  const grossRev    = totalRev/taxMult;        // 総売上（消費税除く）
+  const otaAmount   = grossRev * otaFee;       // OTA手数料
+  const annualProfit= totalRev - otaAmount - totalVar - totalFixed;
+  const taxAmt=0; // 消費税はコスト側で計上
+  const annualOcc=sum(monthly,"nights")/365;
+  const roi=propCost>0?(annualProfit/propCost*100):0;
+  const payback=annualProfit>0?(propCost/annualProfit):Infinity;
+  const margin=grossRev>0?(annualProfit/grossRev*100):0;
+  const costR=grossRev>0?((otaAmount+totalVar+totalFixed)/grossRev*100):0;
+
+  const tb='';
+
+  // SUMMARY
+  document.getElementById('resultContent').innerHTML=`
+    <div class="result-grid">
+      <div class="result-card c-blue">
+        <div class="result-label">年間総売上（グロス）</div>
+        <div class="result-value rv-blue">${fmt(Math.round(grossRev))}円</div>
+        <div class="result-sub">${fmtY(Math.round(grossRev/12))} / 月平均</div>
+      </div>
+      <div class="result-card c-green">
+        <div class="result-label">年間運営収益${tb}</div>
+        <div class="result-value rv-green">${fmt(Math.round(annualProfit))}円</div>
+        <div class="result-sub">${fmtY(Math.round(annualProfit/12))} / 月平均</div>
+      </div>
+      <div class="result-card c-orange">
+        <div class="result-label">平均稼働率</div>
+        <div class="result-value rv-orange">${(annualOcc*100).toFixed(1)}%</div>
+        <div class="result-sub">年間 ${sum(monthly,"bookings")} 泊 / ${365*roomCount}室泊</div>
+      </div>
+      <div class="result-card c-red">
+        <div class="result-label">年間総コスト</div>
+        <div class="result-value rv-red">${fmt(Math.round(otaAmount+totalVar+totalFixed))}円</div>
+        <div class="result-sub">OTA + 変動費 + 固定費</div>
+      </div>
+    </div>
+    <table class="breakdown">
+      <tr><td>📥 年間総売上</td><td>${fmtY(Math.round(grossRev))}</td></tr>
+      <tr class="b-cost"><td>　└ OTA手数料 (${(otaFee*100).toFixed(1)}%)</td><td>−${fmtY(Math.round(grossRev*otaFee))}</td></tr>
+      <tr><td>　売上計（OTA控除後）</td><td>${fmtY(Math.round(grossRev*(1-otaFee)))}</td></tr>
+      ${withTax?`<tr class="b-tax"><td>　└ 消費税 10%${tb}</td><td>+${fmtY(Math.round(taxAmt))}</td></tr>`:''}
+      <tr class="b-cost"><td>🧹 清掃費（変動）</td><td>−${fmtY(Math.round(totalVar))}</td></tr>
+      <tr class="b-cost"><td>🏢 固定費合計（年）</td><td>−${fmtY(Math.round(totalFixed))}</td></tr>
+      <tr class="b-cost"><td>　├ 管理費・ローン</td><td>−${fmtY(fixedCost*12)}</td></tr>
+      <tr class="b-cost"><td>　├ 消耗品・光熱費</td><td>−${fmtY((supplyCost+utilityCost)*12)}</td></tr>
+      <tr class="b-cost"><td>　├ 保険料</td><td>−${fmtY(insurance*12)}</td></tr>
+      <tr class="b-cost"><td>　└ 運営代行費(${(mgmtRate*100).toFixed(0)}%)</td><td>−${fmtY(Math.round(totalMgmt))}</td></tr>
+      <tr class="b-cost"><td>　├ 修繕積立・固定資産税</td><td>−${fmtY(repair*12+propertyTax)}</td></tr><tr class="b-total"><td>💰 年間運営収益</td><td>${fmtY(Math.round(annualProfit))}</td></tr>
+    </table>`;
+
+  // CHART
+  const maxP=Math.max(...monthly.map(d=>Math.max(d.profit,0)),1);
+  const bars=monthly.map((d,i)=>{
+    const h=Math.max((d.profit/maxP)*88,d.profit>0?4:0);
+    const c=d.season===0?'#e74c3c':d.season===1?'#e67e22':'#3498db';
+    return`<div class="bar-wrap">
+      <div class="bar-val">${d.profit>0?'+':''}${fmt(Math.round(d.profit))}</div>
+      <div class="bar" style="height:${h}px;background:linear-gradient(to top,${c},${c}cc);" title="${d.month}: ${fmtY(Math.round(d.profit))}"></div>
+      <div class="bar-label">${d.month.replace('月','')}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('chartContent').innerHTML=`
+    <div style="display:flex;gap:12px;margin-bottom:10px;align-items:center;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:4px;"><div class="dot" style="background:#e74c3c"></div><span style="font-size:10px;color:var(--text3)">繁忙期</span></div>
+      <div style="display:flex;align-items:center;gap:4px;"><div class="dot" style="background:#e67e22"></div><span style="font-size:10px;color:var(--text3)">通常期</span></div>
+      <div style="display:flex;align-items:center;gap:4px;"><div class="dot" style="background:#3498db"></div><span style="font-size:10px;color:var(--text3)">閑散期</span></div>
+      <span style="font-size:10px;color:var(--text3);margin-left:auto;">月次運営収益</span>
+    </div>
+    <div class="chart-bars">${bars}</div>`;
+
+  // ROI
+  document.getElementById('roiContent').innerHTML=`
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+      <div>
+        <div class="result-label">投資回収期間</div>
+        <div style="font-family:'DM Mono',monospace;font-size:32px;font-weight:500;color:${payback<10?'#27ae60':payback<20?'#e67e22':'#e74c3c'}">
+          ${propCost===0?'N/A':payback===Infinity?'∞':payback.toFixed(1)+' 年'}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="result-label">年間ROI</div>
+        <div style="font-family:'DM Mono',monospace;font-size:32px;font-weight:500;color:${roi>8?'#27ae60':roi>4?'#e67e22':'#e74c3c'}">
+          ${propCost===0?'N/A':roi.toFixed(2)+'%'}
+        </div>
+      </div>
+    </div>
+    <div class="roi-row">
+      <div class="roi-label">運営収益率</div>
+      <div class="roi-bar-bg"><div class="roi-bar-fill" style="width:${Math.max(0,Math.min(margin,100))}%;background:linear-gradient(to right,var(--green-dk),var(--green2));"></div></div>
+      <div class="roi-pct" style="color:var(--green-dk)">${margin.toFixed(1)}%</div>
+    </div>
+    <div class="roi-row">
+      <div class="roi-label">コスト比率</div>
+      <div class="roi-bar-bg"><div class="roi-bar-fill" style="width:${Math.min(costR,100)}%;background:linear-gradient(to right,#c0392b,#e74c3c);"></div></div>
+      <div class="roi-pct" style="color:var(--red)">${costR.toFixed(1)}%</div>
+    </div>
+    <div class="roi-row">
+      <div class="roi-label">平均稼働率</div>
+      <div class="roi-bar-bg"><div class="roi-bar-fill" style="width:${Math.min(annualOcc*100,100)}%;background:linear-gradient(to right,#2980b9,#3498db);"></div></div>
+      <div class="roi-pct" style="color:#2980b9">${(annualOcc*100).toFixed(1)}%</div>
+    </div>
+    <div style="margin-top:16px;padding:13px 15px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;">OYADO KANRIからのご提案</div>
+        <button onclick="toggleDiagEdit()" id="diagEditBtn" style="font-size:10px;background:rgba(90,140,30,.1);border:1px solid rgba(90,140,30,.3);color:var(--green-dk);padding:2px 8px;border-radius:4px;cursor:pointer;">✏️ 編集</button>
+      </div>
+      <div style="font-size:12px;line-height:1.85;" id="diagnosisText"></div>
+      <textarea id="diagnosisEdit" style="display:none;width:100%;font-size:12px;line-height:1.85;font-family:'Noto Sans JP',sans-serif;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px;outline:none;resize:vertical;min-height:60px;color:var(--text);" oninput="syncDiagText()"></textarea>
+    </div>`;
+
+  // OYADO KANRIからのご提案設定（innerHTML書き換え後に実行）
+  diagnose(roi, annualOcc*100, annualProfit, propCost);
+
+  // ── PDF REPORT POPULATE ──
+  const sRates=[highRate,midRate,lowRate];
+  const sOccs=[highOcc*100,midOcc*100,lowOcc*100];
+  const sGClean=[gCleanHighVal,gCleanMidVal,gCleanLowVal];
+  const sLabels=['🔴 繁忙期','🟠 通常期','🔵 閑散期'];
+  const sMoCount=[0,1,2].map(k=>SEASON_MAP.filter(x=>x===k).length);
+  document.querySelectorAll('.season-table .season-label').forEach((e,i)=>{e.lastChild.textContent=['繁忙期','通常期','閑散期'][i]+'('+sMoCount[i]+'ヶ月)';});
+
+  // 物件情報
+  // PDF Reportを表示
+  const pdfRep = document.getElementById('pdfReport');
+  if(pdfRep) pdfRep.style.display = 'block';
+  const pd2=document.getElementById('pdfDate2');
+  if(pd2) pd2.textContent='作成日：'+new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+
+  const setT=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  setT('pdf_area',    document.getElementById('area').value);
+  setT('pdf_propType',document.getElementById('propType').value);
+  setT('pdf_madori',  document.getElementById('madori').value);
+  setT('pdf_maxG',    maxG+'名');
+  setT('pdf_roomCount', roomCount+'部屋');
+  setT('pdf_avgG',    avgGuests+'名');
+  setT('pdf_avgStay', avgStay+'泊');
+  setT('pdf_ota',     (otaFee*100).toFixed(1)+'%');
+  setT('pdf_mgmt',    (mgmtRate*100).toFixed(0)+'%');
+  setT('pdf_fixed',   (fixedCost).toLocaleString()+'円/月');
+
+  // シーズン別テーブル
+  const tbody = document.getElementById('pdf_season_tbody');
+  if(tbody){
+    let totalSeasonRev=0;
+    let rows='';
+    for(let s=0;s<3;s++){
+      const nights=sNights[s]*roomCount;
+      const cleans=sCleans[s]*roomCount;
+      const seasonRev=Math.round(sum(monthly.filter(d=>d.season===s),"netRev"));
+      totalSeasonRev+=seasonRev;
+      const guestTotal=(sRates[s]+extraPerNight)*avgStay+sGClean[s];
+      rows+=`<tr>
+        <td>${sLabels[s]}（${sMoCount[s]}ヶ月）</td>
+        <td>${sRates[s].toLocaleString()}円</td>
+        <td>${sOccs[s].toFixed(0)}%</td>
+        <td>${nights}泊</td>
+        <td>${cleans}回</td>
+        <td>${sGClean[s].toLocaleString()}円</td>
+        <td>${Math.round(guestTotal).toLocaleString()}円</td>
+        <td>${seasonRev.toLocaleString()}円</td>
+      </tr>`;
+    }
+    const totalNightsAll=sNights[0]+sNights[1]+sNights[2];
+    rows+=`<tr>
+      <td>合計</td><td>−</td><td>${(annualOcc*100).toFixed(1)}%</td>
+      <td>${totalNightsAll*roomCount}泊</td>
+      <td>${(sCleans[0]+sCleans[1]+sCleans[2])*roomCount}回</td>
+      <td>−</td><td>−</td>
+      <td>${Math.round(grossRev).toLocaleString()}円</td>
+    </tr>`;
+    tbody.innerHTML=rows;
+  }
+
+  // KPI
+  setT('pdf_grossRev',  Math.round(grossRev).toLocaleString()+'円');
+  setT('pdf_profit',    Math.round(annualProfit).toLocaleString()+'円');
+  setT('pdf_profitMonth', '月平均 '+Math.round(annualProfit/12).toLocaleString()+'円');
+  setT('pdf_occ',       (annualOcc*100).toFixed(1)+'%');
+  setT('pdf_nights',    '年間 '+sum(monthly,'bookings')+'泊（全室）');
+  setT('pdf_cost',      Math.round(otaAmount+totalVar+totalFixed).toLocaleString()+'円');
+  setT('pdf_payback',   propCost===0?'N/A':payback===Infinity?'∞':payback.toFixed(1)+' 年');
+  setT('pdf_roi',       propCost===0?'N/A':roi.toFixed(2)+'%');
+  setT('pdf_margin',    margin.toFixed(1)+'%');
+
+  // 投資回収セクション表示切り替え
+  const roiSec=document.getElementById('pdf_roi_section');
+  if(roiSec) roiSec.style.display=propCost>0?'block':'none';
+
+  // コスト内訳
+  const bTbody=document.getElementById('pdf_breakdown_tbody');
+  if(bTbody){
+    bTbody.innerHTML=`
+      <tr class="pdf-cost"><td>OTA手数料 (${(otaFee*100).toFixed(1)}%)</td><td>−${Math.round(otaAmount).toLocaleString()}円</td></tr>
+      <tr class="pdf-cost"><td>清掃費（実費）${taxOnClean?'消費税'+document.getElementById('taxCleanRate').value+'%込':''}</td><td>−${Math.round(totalVar).toLocaleString()}円</td></tr>
+      <tr class="pdf-cost"><td>管理費・ローン</td><td>−${(fixedCost*12).toLocaleString()}円</td></tr>
+      <tr class="pdf-cost"><td>消耗品・光熱費</td><td>−${((supplyCost+utilityCost)*12).toLocaleString()}円</td></tr>
+      <tr class="pdf-cost"><td>保険料</td><td>−${(insurance*12).toLocaleString()}円</td></tr>
+      <tr class="pdf-cost"><td>運営代行費 (${(mgmtRate*100).toFixed(0)}%)${taxOnMgmt?'消費税'+document.getElementById('taxMgmtRate').value+'%込':''}</td><td>−${Math.round(totalMgmt).toLocaleString()}円</td></tr>
+      <tr class="pdf-cost"><td>修繕積立・固定資産税</td><td>−${Math.round(repair*12+propertyTax).toLocaleString()}円</td></tr>
+      <tr class="pdf-total"><td>年間オーナー運営収益</td><td>${Math.round(annualProfit).toLocaleString()}円</td></tr>
+    `;
+  }
+
+  renderUpgrade({monthly,model,occs,grossRev,annualProfit,annualOcc,roomCount,baseGuests,avgGuests,extraGuestFee,extraPerNight,avgStay,available,factors,otaAmount,totalVar,totalMgmt,baseFixed,propCost,roi,payback,margin,repair,propertyTax});
+  window._sim={
+    area:document.getElementById('area').value,
+    propType:document.getElementById('propType').value,
+    grossRev:Math.round(grossRev),totalRev:Math.round(totalRev),
+    annualProfit:Math.round(annualProfit),
+    annualOcc:(annualOcc*100).toFixed(1),
+    roi:propCost===0?'−':roi.toFixed(2),payback:propCost===0||payback===Infinity?'−':payback.toFixed(1),
+    withTax,taxAmt:Math.round(taxAmt),
+    mgmtPct:(mgmtRate*100).toFixed(0),
+    avgStay:avgStay,
+    totalFixed:Math.round(totalFixed),totalVar:Math.round(totalVar),
+  };
+}
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+const yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+const man=v=>(v/10000).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1})+'万円';
+function renderUpgrade(d){
+ const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0), el=id=>document.getElementById(id);
+ el('reportName').textContent=el('propertyName').value.trim()||'民泊運営収益提案書';el('reportAddress').textContent=el('propertyAddress').value;
+ el('heroKPIs').innerHTML=[['年間総売上',man(d.grossRev)],['年間オーナー運営収益',man(d.annualProfit)],['月平均運営収益',man(d.annualProfit/12)],['年間稼働率',(d.annualOcc*100).toFixed(1)+'%']].map(([a,b])=>`<div><small>${a}</small><strong>${b}</strong></div>`).join('');
+ const mix=[['OTA手数料',d.otaAmount,'#91a0ac'],['清掃費',d.totalVar,'#d6b477'],['運営代行費',d.totalMgmt,'#9fb98a'],['その他固定費',d.baseFixed*12,'#b6b9ad'],['オーナー運営収益',d.annualProfit,'#4f842b']];
+ el('reportMix').innerHTML=`<h3>年間収益構成</h3><div class="mixbar">${mix.filter(x=>x[1]>0).map(x=>`<span style="flex:${x[1]};background:${x[2]}"></span>`).join('')}</div><div class="mixlegend">${mix.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${yen(x[1])}</span>`).join('')}</div>`;
+ el('reportAssumptions').textContent=`基本${d.baseGuests}名・平均${d.avgGuests}名・追加1名1泊${yen(d.extraGuestFee)}／平均${d.avgStay}泊。販売泊数 ${sum(d.monthly,'nights')}泊／販売可能日 ${d.available.reduce((a,b)=>a+b,0)}日（1室当たり）。稼働率は年間暦日基準。曜日倍率（平日・日曜／金曜／土曜／特別日）：${['weekdayFactor','fridayFactor','saturdayFactor','holidayFactor'].map(k=>el(k).value+'%').join(' / ')}。曜日構成で平均化した概算。表示金額は円単位で丸め。未入力の税金・修繕費等は含まれません。`;
+ const variants=[['保守的',[-10,-5,-5]],['標準',[0,0,0]],['好調',[10,10,5]]].map(([name,delta])=>{const o=d.occs.map((v,i)=>clamp(v+delta[i]/100,0,1));const a=d.model(o);return {name,o,rev:sum(a,'netRev'),profit:sum(a,'profit'),n:sum(a,'bookings')};});
+ let be=null;for(let i=0;i<=1000;i++){const a=d.model([i/1000,i/1000,i/1000]);if(sum(a,'profit')>=0){be=i/10;break;}}
+ const vals=d.monthly.map(x=>x.profit), max=Math.max(1,...vals), min=Math.min(0,...vals), span=max-min, y=v=>15+(max-v)/span*95, zero=y(0);
+ const graph=`<svg viewBox="0 0 640 135" role="img" aria-label="月別運営収益の棒グラフ"><line x1="0" x2="640" y1="${zero}" y2="${zero}" stroke="#999"/>${vals.map((v,i)=>`<rect x="${i*53+12}" y="${Math.min(y(v),zero)}" width="29" height="${Math.max(1,Math.abs(y(v)-zero))}" rx="2" fill="${v<0?'#b85d52':['#4f842b','#99b77c','#91a0ac'][d.monthly[i].season]}"/><text x="${i*53+26}" y="${v>=0?Math.max(9,y(v)-3):Math.min(119,y(v)+9)}" text-anchor="middle" font-size="9">${(v/10000).toFixed(1)}</text><text x="${i*53+26}" y="132" text-anchor="middle" font-size="10">${i+1}月</text>`).join('')}</svg>`;
+ el('analysisReport').innerHTML=`<div class="report-head">OYADO KANRI <span>収益分析・運営戦略</span></div><h3>3段階の収益予測</h3><div class="scenario-grid">${variants.map(v=>`<div><b>${v.name}</b><small>繁忙／通常／閑散 ${v.o.map(x=>Math.round(x*100)).join(' / ')}%</small><small>年間売上</small><strong>${man(v.rev)}</strong><small>年間運営収益</small><strong>${man(v.profit)}</strong><small>${v.n}室泊</small></div>`).join('')}</div><h3>月別オーナー運営収益 <small>（万円）</small></h3>${graph}<table class="monthly-table"><thead><tr><th>月</th><th>販売泊数</th><th>売上</th><th>経費</th><th>運営収益</th></tr></thead><tbody>${d.monthly.map(x=>`<tr><td>${x.month}</td><td>${x.bookings}</td><td>${yen(x.netRev)}</td><td>${yen(x.netRev-x.profit)}</td><td>${yen(x.profit)}</td></tr>`).join('')}<tr><th>年間</th><th>${sum(d.monthly,'bookings')}</th><th>${yen(d.grossRev)}</th><th>${yen(d.grossRev-d.annualProfit)}</th><th>${yen(d.annualProfit)}</th></tr></tbody></table><p class="report-note">損益分岐点：全シーズン同じ販売可能日稼働率とした場合 ${be===null?'100%でも未達':be.toFixed(1)+'%'}。保守・好調は稼働率のみ変更した試算で、実績予測ではありません。</p><h3>OYADO KANRIからのご提案</h3><div id="proposalPrint" class="proposal-print"></div><p class="report-note">本資料は収益を保証するものではありません。</p><div class="official-footer">OYADO KANRI<br><a href="https://oyadokanri.com/" target="_blank" rel="noopener noreferrer">https://oyadokanri.com/</a></div>`;
+ el('proposalPrint').textContent=el('diagnosisText').textContent;
+}
+function saveSettings(){try{const name=document.getElementById('propertyName').value.trim()||'無題';const data={};document.querySelectorAll('.col-left input,.col-left select').forEach(e=>{if(e.id)data[e.id]=e.type==='checkbox'?e.checked:e.value;});localStorage.setItem('oyado-sim:'+name,JSON.stringify(data));document.getElementById('saveNote').textContent='保存済み：'+name+'（このブラウザ内）';}catch(e){alert('保存できませんでした');}}
+function loadSettings(){const names=Object.keys(localStorage).filter(k=>k.startsWith('oyado-sim:')).map(k=>k.slice(10));if(!names.length){alert('保存された設定がありません');return;}const name=prompt('呼び出す物件名を入力してください：\n'+names.join('\n'),names[0]);if(name===null)return;const raw=localStorage.getItem('oyado-sim:'+name);if(!raw){alert('設定が見つかりません');return;}const data=JSON.parse(raw);Object.entries(data).forEach(([id,v])=>{const e=document.getElementById(id);if(e){if(e.type==='checkbox')e.checked=v;else e.value=v;}});['taxMgmt','taxClean'].forEach(updateToggleVisual);toggleField('propCost','usePropCost');toggleField('fixedCost','useFixedCost');toggleRoomCount();document.getElementById('otaVal').textContent=document.getElementById('otaFee').value+'%';document.getElementById('mgmtVal').textContent=document.getElementById('mgmtRate').value+'%';document.getElementById('stayVal').textContent=document.getElementById('avgStay').value+'泊';calculate();document.getElementById('saveNote').textContent='呼び出し済み：'+name;}
+function diagnose(roi, occ, profit, propCostVal){
+  let text, color;
+  if(propCostVal === 0){
+    if(profit > 0 && occ >= 50){ text='✅ 優秀な収益性です。高稼働・高利益を維持しており、事業として非常に健全です。スケールアップも検討できます。'; color='#27ae60'; }
+    else if(profit > 0 && occ >= 30){ text='👍 良好な収益性です。安定した運営が見込めます。稼働率向上やOTA手数料の見直しでさらなる改善が可能です。'; color='#27ae60'; }
+    else if(profit > 0){ text='👍 収益はプラスです。稼働率をさらに上げることで収益改善が見込めます。'; color='#e67e22'; }
+    else { text='❌ 現在の設定では赤字の見込みです。収益増加またはコスト削減の抜本的な見直しが必要です。'; color='#e74c3c'; }
+  } else {
+    if(roi>=10&&occ>=50){ text='✅ 優秀な収益性です。高稼働・高ROIを維持しており、事業として非常に健全です。スケールアップも検討できます。'; color='#27ae60'; }
+    else if(roi>=5&&occ>=30){ text='👍 良好な収益性です。安定した運営が見込めます。稼働率向上やOTA手数料の見直しでさらなる改善が可能です。'; color='#27ae60'; }
+    else if(roi>=2){ text='⚠️ 収益性はやや低めです。繁忙期施策の強化、宿泊料金の見直し、またはコスト削減の余地を確認してください。'; color='#e67e22'; }
+    else if(roi>0){ text='⚠️ ROIが低い状態です。料金戦略や稼働率向上の根本的な見直しをお勧めします。'; color='#e67e22'; }
+    else { text='❌ 現在の設定では赤字の見込みです。収益増加またはコスト削減の抜本的な見直しが必要です。'; color='#e74c3c'; }
+  }
+  const el = document.getElementById('diagnosisText');
+  if(el){ el.textContent=text; el.style.color=color; }
+  return text;
+}
+
+function toggleDiagEdit(){
+  const disp = document.getElementById('diagnosisText');
+  const edit = document.getElementById('diagnosisEdit');
+  const btn  = document.getElementById('diagEditBtn');
+  if(!disp||!edit||!btn) return;
+  if(edit.style.display==='none'){
+    edit.value = disp.textContent;
+    edit.style.color = disp.style.color;
+    edit.style.display='block';
+    disp.style.display='none';
+    btn.textContent='✅ 完了';
+    btn.style.background='rgba(39,174,96,.15)';
+  } else {
+    disp.textContent = edit.value; const p=document.getElementById('proposalPrint');if(p)p.textContent=edit.value;
+    disp.style.display='block';
+    edit.style.display='none';
+    btn.textContent='✏️ 編集';
+    btn.style.background='rgba(90,140,30,.1)';
+  }
+}
+
+function syncDiagText(){
+  const edit = document.getElementById('diagnosisEdit');
+  const disp = document.getElementById('diagnosisText');
+  if(disp && edit){disp.textContent = edit.value; const p=document.getElementById('proposalPrint');if(p)p.textContent=edit.value;}
+}
+
+function toggleRoomCount(){
+  const pt = document.getElementById('propType').value;
+  const row = document.getElementById('roomCountRow');
+  if(!row) return;
+  // マンション・ゲストハウスは部屋数表示
+  if(pt==='マンション'||pt==='ゲストハウス'){
+    row.style.display='flex';
+  } else {
+    row.style.display='none';
+    document.getElementById('roomCount').value=1;
+  }
+  calculate();
+}
+
+function toggleField(inputId, checkId){
+  const inp = document.getElementById(inputId);
+  const on  = document.getElementById(checkId).checked;
+  inp.disabled = !on;
+  inp.style.opacity = on ? '1' : '0.35';
+  inp.style.pointerEvents = on ? '' : 'none';
+}
+
+const PRESETS={
+  '淡路島':{seasonMap:[2,2,0,1,0,2,1,0,1,1,1,1],propType:'一戸建て',highRate:28000,midRate:18000,lowRate:11000,highOcc:60,midOcc:25,lowOcc:10,cleanFee:4000,fixedCost:75000,note:'🌊 淡路島：繁忙期3・5・8月、通常期4・7・9・10・11・12月、閑散期1・2・6月。物件ごとに調整可能。'},
+  '大阪':  {propType:'マンション',highRate:22000,midRate:15000,lowRate:10000,highOcc:80,midOcc:60,lowOcc:45,cleanFee:3000,fixedCost:95000,note:'🏙️ 大阪：インバウンド需要で安定。年間平均稼働率50〜70%。都心立地ほど高稼働。'},
+  '白浜':  {propType:'ヴィラ・別荘',highRate:35000,midRate:20000,lowRate:9000,highOcc:50,midOcc:18,lowOcc:8,cleanFee:5000,fixedCost:70000,note:'🏖️ 白浜：夏・GWに需要が極端に集中。年間平均稼働率20%前後。冬は非常に厳しい。'},
+  'その他':{propType:'マンション',highRate:15000,midRate:10000,lowRate:7000,highOcc:50,midOcc:30,lowOcc:15,cleanFee:3000,fixedCost:60000,note:'📍 その他：手動で数値を調整してください。'}
+};
+
+function applyAreaPreset(){
+  const p=PRESETS[document.getElementById('area').value];if(!p)return;
+  (p.seasonMap||[2,2,1,1,0,1,0,0,1,1,1,2]).forEach((v,i)=>document.getElementById('season'+i).value=String(v));
+  document.getElementById('propType').value=p.propType;
+  document.getElementById('highRate').value=p.highRate;
+  document.getElementById('midRate').value=p.midRate;
+  document.getElementById('lowRate').value=p.lowRate;
+  document.getElementById('highOcc').value=p.highOcc;
+  document.getElementById('midOcc').value=p.midOcc;
+  document.getElementById('lowOcc').value=p.lowOcc;
+  document.getElementById('cleanFee').value=p.cleanFee;
+  document.getElementById('fixedCost').value=p.fixedCost;
+  let b=document.getElementById('areaBadge');
+  if(!b){b=document.createElement('div');b.id='areaBadge';
+    b.style.cssText='margin-top:12px;padding:10px 13px;background:rgba(122,181,42,.08);border:1px solid rgba(122,181,42,.25);border-radius:8px;font-size:11px;color:var(--text2);line-height:1.7;';
+    document.getElementById('area').closest('.card').appendChild(b);}
+  b.textContent=p.note;
+  toggleRoomCount();
+}
+
+function openModal(){if(!window._sim)calculate();document.getElementById('emailModal').classList.add('open');}
+function closeModal(){document.getElementById('emailModal').classList.remove('open');}
+
+function sendEmail(){
+  const to=document.getElementById('emailTo').value.trim();
+  const name=document.getElementById('emailName').value.trim();
+  const msg=document.getElementById('emailMsg').value.trim();
+  const r=window._sim||{};
+
+  const body=
+`宛先：${to}
+件名：【民泊収益シミュレーション】${r.area||''}エリア 年間運営収益 ${(r.annualProfit||0).toLocaleString()}円
+
+${name?name+'\n\n':''}${msg?msg+'\n\n':''}━━━━━━━━━━━━━━━━━━━━━━━━━
+【民泊収益シミュレーション結果】
+　OYADO KANRI
+━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ 物件情報
+  エリア        ：${r.area||'−'}
+  物件タイプ    ：${r.propType||'−'}
+  平均宿泊日数  ：${r.avgStay||'−'} 泊
+
+■ 年間収益サマリー
+  年間総売上    ：${(r.grossRev||0).toLocaleString()}円
+  年間運営収益    ：${(r.annualProfit||0).toLocaleString()}円
+  月平均利益    ：${Math.round((r.annualProfit||0)/12).toLocaleString()}円
+  平均稼働率    ：${r.annualOcc||0}%
+  年間ROI       ：${r.roi||0}%
+  投資回収期間  ：${r.payback||'−'} 年
+
+━━━━━━━━━━━━━━━━━━━━━━━━━
+OYADO KANRI　https://oyadokanri.com/
+━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+  // クリップボードにコピー
+  navigator.clipboard.writeText(body).then(()=>{
+    const btn = document.getElementById('sendBtn');
+    if(btn){
+      btn.textContent='✅ コピーしました！';
+      btn.style.background='linear-gradient(135deg,#27ae60,#2ecc71)';
+      setTimeout(()=>{
+        btn.textContent='📋 内容をコピーする';
+        btn.style.background='';
+      }, 2500);
+    }
+    closeModal();
+  }).catch(()=>{
+    // フォールバック
+    const ta = document.createElement('textarea');
+    ta.value = body;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('コピーしました！\nGmailを開いて貼り付けてください。');
+    closeModal();
+  });
+}
+
+document.getElementById('monthSettings').innerHTML=MONTHS.map((m,i)=>`<div><b>${m}</b><select id="season${i}" aria-label="${m}シーズン">${['繁忙','通常','閑散'].map((x,j)=>`<option value="${j}" ${SEASON_MAP[i]===j?'selected':''}>${x}</option>`).join('')}</select><label>不可日<input type="number" id="blocked${i}" value="0" min="0" max="${DAYS[i]}"></label><label>特別日<input type="number" id="special${i}" value="0" min="0" max="${DAYS[i]}"></label></div>`).join('');
+document.querySelectorAll('input:not([type=range]):not([type=checkbox]),select').forEach(el=>{
+  el.addEventListener('input',calculate);el.addEventListener('change',calculate);
+});
+applyAreaPreset();toggleRoomCount();calculate();
+</script>
+<footer class="official-footer no-print" style="margin:16px auto 24px;max-width:1240px">OYADO KANRI<br><a href="https://oyadokanri.com/" target="_blank" rel="noopener noreferrer">https://oyadokanri.com/</a></footer>
+</body>
+</html
